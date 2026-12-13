@@ -34,6 +34,8 @@ function mapAuthError(err: unknown): string {
       return 'Password must be at least 6 characters long.';
     case 'auth/invalid-email':
       return 'Please enter a valid email address.';
+    case 'auth/configuration-not-found':
+      return 'Firebase Authentication is not initialized yet for project ninjafocus-4973c. Open Firebase Console → Authentication → click "Get started", then enable Email/Password and Google under Sign-in method.';
     case 'auth/operation-not-allowed':
       return 'This sign-in method is not enabled yet in your Firebase Console (Authentication → Sign-in method).';
     case 'auth/popup-closed-by-user':
