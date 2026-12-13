@@ -7,13 +7,14 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { X, Mail, Lock, User as UserIcon } from 'lucide-react';
-import { auth, googleProvider } from '../lib/firebase';
+import { auth, googleProvider, isPermissionDeniedError } from '../lib/firebase';
 import { ensureUserDocuments } from '../services/studyService';
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  onPermissionError: () => void;
 }
 
 type AuthTab = 'signin' | 'signup' | 'reset';
@@ -47,7 +48,7 @@ function mapAuthError(err: unknown): string {
   }
 }
 
-export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+export function AuthModal({ isOpen, onClose, onSuccess, onPermissionError }: AuthModalProps) {
   const [tab, setTab] = useState<AuthTab>('signin');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -57,6 +58,21 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const [notice, setNotice] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const syncAfterAuth = async (user: import('firebase/auth').User, preferredName?: string) => {
+    try {
+      await ensureUserDocuments(user, preferredName);
+      onSuccess();
+      onClose();
+    } catch (syncErr) {
+      if (isPermissionDeniedError(syncErr)) {
+        onPermissionError();
+        onClose();
+      } else {
+        throw syncErr;
+      }
+    }
+  };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,14 +90,10 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
         }
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         await updateProfile(cred.user, { displayName: cleanName });
-        await ensureUserDocuments(cred.user, cleanName);
-        onSuccess();
-        onClose();
+        await syncAfterAuth(cred.user, cleanName);
       } else if (tab === 'signin') {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-        await ensureUserDocuments(cred.user);
-        onSuccess();
-        onClose();
+        await syncAfterAuth(cred.user);
       } else {
         await sendPasswordResetEmail(auth, email.trim());
         setNotice('Password reset email sent. Check your inbox.');
@@ -99,9 +111,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
     setLoading(true);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
-      await ensureUserDocuments(cred.user);
-      onSuccess();
-      onClose();
+      await syncAfterAuth(cred.user);
     } catch (err) {
       setError(mapAuthError(err));
     } finally {

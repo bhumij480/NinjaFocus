@@ -11,9 +11,11 @@ interface MyProfileViewProps {
   profile: PublicProfile | null;
   privatePrefs: UserPrivate | null;
   joinedCommunities: JoinedCommunity[];
+  isAuthenticated: boolean;
   onSignOut: () => Promise<void>;
   onRequireAuth: () => void;
   onPermissionError: () => void;
+  onOpenRules: () => void;
 }
 
 const TONES: AvatarTone[] = ['indigo', 'slate', 'emerald', 'amber', 'rose', 'cyan'];
@@ -22,9 +24,11 @@ export function MyProfileView({
   profile,
   privatePrefs,
   joinedCommunities,
+  isAuthenticated,
   onSignOut,
   onRequireAuth,
   onPermissionError,
+  onOpenRules,
 }: MyProfileViewProps) {
   const [displayName, setDisplayName] = useState(profile?.displayName ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
@@ -94,6 +98,33 @@ export function MyProfileView({
   }, [profile?.uid, profile?.sessionsCompleted]);
 
   if (!profile) {
+    if (isAuthenticated) {
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center max-w-lg mx-auto my-8">
+          <h2 className="text-xl font-bold text-slate-900">Firestore Rules Required</h2>
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            You are signed in, but Firestore denied access to sync your profile. Publish the security rules in your Firebase Console (<code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">ninjafocus-4973c</code>) and click Retry Sync.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenRules}
+              className="px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors"
+            >
+              View & Copy Rules
+            </button>
+            <button
+              type="button"
+              onClick={() => void onSignOut()}
+              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-12 text-center max-w-lg mx-auto my-8">
         <h2 className="text-xl font-bold text-slate-900">Your Public Focus Profile</h2>

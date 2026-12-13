@@ -303,19 +303,33 @@ export default function App() {
 
           {/* Zone 3: 1 primary action */}
           <div className="flex items-center shrink-0">
-            {profile ? (
+            {profile || firebaseUser ? (
               <button
                 type="button"
                 onClick={() => setActiveView('profile')}
                 className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
               >
-                <Avatar name={profile.displayName} tone={profile.avatarTone} size="sm" />
+                <Avatar
+                  name={
+                    profile?.displayName ||
+                    firebaseUser?.displayName ||
+                    firebaseUser?.email?.split('@')[0] ||
+                    'Scholar'
+                  }
+                  tone={profile?.avatarTone || 'indigo'}
+                  size="sm"
+                />
                 <span className="text-xs font-semibold text-slate-900 max-w-[120px] truncate">
-                  {profile.displayName}
+                  {profile?.displayName ||
+                    firebaseUser?.displayName ||
+                    firebaseUser?.email?.split('@')[0] ||
+                    'Scholar'}
                 </span>
-                <span className="text-xs text-slate-400 tabular-nums hidden sm:inline">
-                  · {formatFocusHours(profile.totalFocusMinutes)}
-                </span>
+                {profile && (
+                  <span className="text-xs text-slate-400 tabular-nums hidden sm:inline">
+                    · {formatFocusHours(profile.totalFocusMinutes)}
+                  </span>
+                )}
               </button>
             ) : (
               <button
@@ -369,6 +383,13 @@ export default function App() {
                 className="px-3 py-1 font-semibold bg-amber-900 text-white rounded-md hover:bg-amber-800 transition-colors"
               >
                 View & Copy Rules
+              </button>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-3 py-1 font-semibold bg-white text-amber-900 border border-amber-300 rounded-md hover:bg-amber-100 transition-colors"
+              >
+                Retry Sync
               </button>
               <button
                 type="button"
@@ -550,9 +571,11 @@ export default function App() {
             profile={profile}
             privatePrefs={privatePrefs}
             joinedCommunities={joinedCommunities}
+            isAuthenticated={Boolean(firebaseUser)}
             onSignOut={handleSignOut}
             onRequireAuth={() => setAuthModalOpen(true)}
             onPermissionError={() => setPermissionBanner(true)}
+            onOpenRules={() => setRulesModalOpen(true)}
           />
         )}
       </main>
@@ -576,6 +599,10 @@ export default function App() {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onSuccess={() => setPermissionBanner(false)}
+        onPermissionError={() => {
+          setPermissionBanner(true);
+          setRulesModalOpen(true);
+        }}
       />
 
       <CreateCommunityModal
