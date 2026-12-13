@@ -1,0 +1,419 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible study profile displaying total focus hours, completed sessions, and live study status with zero PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Publicly visible name."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Short study focus bio or goals."
+        },
+        "avatarTone": {
+          "type": "string",
+          "enum": ["indigo", "slate", "emerald", "amber", "rose", "cyan"],
+          "description": "Selected avatar color tone."
+        },
+        "totalFocusMinutes": {
+          "type": "number",
+          "description": "Cumulative focus minutes earned from Pomodoro sessions."
+        },
+        "sessionsCompleted": {
+          "type": "integer",
+          "description": "Total completed focus sessions."
+        },
+        "activeStatus": {
+          "type": "string",
+          "enum": ["idle", "focusing", "break"],
+          "description": "Current live study state."
+        },
+        "activeCommunityId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "ID of the community where the user is currently studying, or empty string."
+        },
+        "activeCommunityName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Name of the community where the user is currently studying, or empty string."
+        },
+        "activeTask": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Current study task label, or empty string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "bio",
+        "avatarTone",
+        "totalFocusMinutes",
+        "sessionsCompleted",
+        "activeStatus",
+        "activeCommunityId",
+        "activeCommunityName",
+        "activeTask",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account metadata and Pomodoro preferences accessible only to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "focusDuration": {
+          "type": "integer"
+        },
+        "shortBreakDuration": {
+          "type": "integer"
+        },
+        "longBreakDuration": {
+          "type": "integer"
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "focusDuration",
+        "shortBreakDuration",
+        "longBreakDuration",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "A collaborative study community with shared chat, members, and cumulative focus hours.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Computer Science",
+            "Medicine & Bio",
+            "Mathematics",
+            "Languages",
+            "Exam Prep",
+            "Design & Arts",
+            "General"
+          ]
+        },
+        "dailyGoalHours": {
+          "type": "number"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "memberCount": {
+          "type": "integer"
+        },
+        "totalFocusMinutes": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "category",
+        "dailyGoalHours",
+        "ownerId",
+        "ownerName",
+        "memberCount",
+        "totalFocusMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityMember": {
+      "title": "CommunityMember",
+      "description": "Membership and live presence record for a user inside a study community.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "avatarTone": {
+          "type": "string",
+          "enum": ["indigo", "slate", "emerald", "amber", "rose", "cyan"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "member"]
+        },
+        "communityFocusMinutes": {
+          "type": "number"
+        },
+        "activeStatus": {
+          "type": "string",
+          "enum": ["idle", "focusing", "break"]
+        },
+        "activeTask": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarTone",
+        "role",
+        "communityFocusMinutes",
+        "activeStatus",
+        "activeTask",
+        "joinedAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityMessage": {
+      "title": "CommunityMessage",
+      "description": "Chat message or session completion announcement inside a study community.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorAvatarTone": {
+          "type": "string",
+          "enum": ["indigo", "slate", "emerald", "amber", "rose", "cyan"]
+        },
+        "authorFocusMinutes": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "type": {
+          "type": "string",
+          "enum": ["message", "session_completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorAvatarTone",
+        "authorFocusMinutes",
+        "text",
+        "type",
+        "createdAt"
+      ]
+    },
+    "JoinedCommunity": {
+      "title": "JoinedCommunity",
+      "description": "Index of communities joined by the user for instant sidebar sync.",
+      "type": "object",
+      "properties": {
+        "communityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Computer Science",
+            "Medicine & Bio",
+            "Mathematics",
+            "Languages",
+            "Exam Prep",
+            "Design & Arts",
+            "General"
+          ]
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["communityId", "name", "category", "joinedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Immutable completed Pomodoro focus session record linked to a user profile and optional community.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "communityId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "communityName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "task": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["focus", "deep_work"]
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "communityId",
+        "communityName",
+        "task",
+        "durationMinutes",
+        "mode",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public study profiles and focus hours visible to all users."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user account data and timer preferences."
+    },
+    "/users/{userId}/joinedCommunities/{communityId}": {
+      "schema": { "$ref": "#/entities/JoinedCommunity" },
+      "description": "List of communities joined by the user."
+    },
+    "/communities/{communityId}": {
+      "schema": { "$ref": "#/entities/Community" },
+      "description": "Study communities directory."
+    },
+    "/communities/{communityId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/CommunityMember" },
+      "description": "Community members and live Pomodoro presence."
+    },
+    "/communities/{communityId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CommunityMessage" },
+      "description": "Real-time community chat messages."
+    },
+    "/focusSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "Completed Pomodoro study session logs visible on public profiles."
+    }
+  }
+}
